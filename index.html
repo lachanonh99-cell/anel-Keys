@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#05020b">
+<title>GIG HUB VPN PANEL</title>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#05020b;--card:#0f0920;--line:#38215f;--v:#a855f7;--glow:#c77dff;--text:#f3ecff;--mute:#a899c4}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(circle at 50% -10%,#2b0f57,transparent 55%),var(--bg);color:var(--text);font:15px/1.6 "Chakra Petch",system-ui,sans-serif;min-height:100vh}
+main{position:relative;z-index:1;max-width:600px;margin:auto;padding:calc(16px + env(safe-area-inset-top)) 14px 40px}
+header{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line);padding-bottom:12px;margin-bottom:16px}
+header b{font-size:22px;letter-spacing:2px;text-shadow:0 0 14px var(--v)}
+h1,h2{margin:0 0 8px;line-height:1.3}h1{font-size:28px}h2{font-size:19px}
+p{margin:6px 0;color:var(--mute)}
+section.box{background:var(--card);border:1px solid var(--line);border-radius:6px 22px 6px 22px;padding:18px;margin-bottom:14px}
+button,.btn{display:block;width:100%;min-height:54px;margin-top:10px;padding:12px;border:1px solid var(--glow);border-radius:4px 16px;background:linear-gradient(100deg,#5b1bb5,#9d3df0);color:#fff;font:700 16px "Chakra Petch",system-ui,sans-serif;text-align:center;text-decoration:none;cursor:pointer;box-shadow:0 0 16px #a855f755}
+.alt{background:#1a1030;border-color:var(--line);box-shadow:none}
+button:active,.btn:active{transform:scale(.98)}
+:focus-visible{outline:3px solid #e9d5ff;outline-offset:2px}
+input[type=text],textarea{width:100%;background:#070311;color:#fff;border:1px solid #5a3a8f;border-radius:6px;padding:15px;font:16px monospace}
+textarea{min-height:130px;margin-top:8px}
+.msg{min-height:1.6em;margin-top:8px;color:var(--mute)}.bad{color:#ff8fa8}.good{color:#86efac}
+.note{font-size:13px}
+.hidden{display:none!important}
+.ring{width:132px;height:132px;margin:4px auto 14px;border-radius:50%;display:grid;place-items:center;background:repeating-conic-gradient(var(--v) 0 8deg,transparent 8deg 20deg);animation:spin 18s linear infinite}
+.ring i{width:108px;height:108px;border-radius:50%;background:var(--card);box-shadow:0 0 30px var(--v);display:grid;place-items:center;font:700 26px monospace;font-style:normal;animation:spin 18s linear infinite reverse}
+@keyframes spin{to{transform:rotate(360deg)}}
+ol{padding-left:22px;margin:10px 0}li{margin-bottom:8px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.sw{width:92px;min-height:46px;margin:0;flex:none;border-radius:30px}
+.sw[aria-checked=false]{background:#1a1030;box-shadow:none}
+#arena{position:relative;height:270px;margin-top:12px;border:1px solid var(--line);border-radius:10px;overflow:hidden;touch-action:manipulation;background:repeating-linear-gradient(0deg,#ffffff0a 0 1px,transparent 1px 30px),repeating-linear-gradient(90deg,#ffffff0a 0 1px,transparent 1px 30px),#070311}
+#target{position:absolute;left:40%;top:40%;width:58px;height:58px;min-height:0;margin:0;padding:0;border-radius:50%;background:radial-gradient(circle,#fff 0 12%,#a855f7 14% 38%,#12071f 40% 58%,#c77dff 60%);transition:left .18s,top .18s}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px;text-align:center}
+.stats div{border:1px solid var(--line);border-radius:8px;padding:8px}.stats b{display:block;font-size:20px}
+.flake{position:fixed;top:-30px;z-index:0;pointer-events:none;opacity:.45;animation:fall linear infinite}
+@keyframes fall{to{transform:translateY(110vh) rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.flake{display:none}}
+</style>
+</head>
+<body>
+<main>
+<header><b>GIG HUB</b><span>VPN PANEL</span></header>
+
+<section id="gate" class="box">
+  <div class="ring"><i>GH</i></div>
+  <h1>ใส่ KEY เพื่อเข้าแผงควบคุม</h1>
+  <input type="text" id="key" placeholder="timeless-xxxxxxxx" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="ACCESS KEY">
+  <button id="enter">ปลดล็อกแผงควบคุม</button>
+  <div id="keymsg" class="msg" role="alert"></div>
+  <a class="btn alt" href="https://lachanonh99-cell.github.io/Publickj/" target="_blank" rel="noopener">ยังไม่มีคีย์? รับ KEY</a>
+  <p class="note">ระบบทดลอง: เว็บตรวจเฉพาะรูปแบบ KEY ในเครื่อง ใครก็ปลอมได้ หากต้องการป้องกันจริงต้องมี Backend ตรวจสอบ</p>
+</section>
+
+<div id="panel" class="hidden">
+  <section class="box">
+    <h2>โปรไฟล์ WireGuard</h2>
+    <p class="note">เว็บนี้อ่านสถานะ VPN ของเครื่องไม่ได้ ดูสถานะจริงในแอป WireGuard หรือไอคอนกุญแจ VPN บนแถบแจ้งเตือน</p>
+    <button id="pick">เลือกไฟล์ .conf</button>
+    <input type="file" id="file" accept=".conf,.txt" hidden>
+    <textarea id="conf" placeholder="หรือวางเนื้อหาไฟล์ .conf ที่นี่" spellcheck="false" autocomplete="off" aria-label="เนื้อหาไฟล์ .conf"></textarea>
+    <button id="check" class="alt">ตรวจรูปแบบ</button>
+    <button id="save" class="alt">บันทึกเป็นไฟล์ .conf</button>
+    <div id="confmsg" class="msg" role="status">ข้อมูลอยู่ในเครื่องนี้เท่านั้น ไม่ถูกส่งไปไหน</div>
+    <button id="wg">เปิดแอป WireGuard</button>
+    <div id="wgmsg" class="msg" role="status"></div>
+    <a class="btn alt" href="https://www.wireguard.com/install/" target="_blank" rel="noopener">ติดตั้ง WireGuard (เว็บทางการ)</a>
+    <button id="howbtn" class="alt" aria-expanded="false">วิธีนำเข้าและเชื่อมต่อ</button>
+    <ol id="how" class="hidden">
+      <li>ติดตั้ง WireGuard จาก Google Play หรือ wireguard.com</li>
+      <li>ในแอปกด + แล้วเลือกนำเข้าจากไฟล์ เลือกไฟล์ .conf ที่ได้จากผู้ให้บริการเซิร์ฟเวอร์</li>
+      <li>เลือกโปรไฟล์ VPN ที่นำเข้า</li>
+      <li>เปิดสวิตช์เพื่อเชื่อมต่อ และกดอนุญาตเมื่อ Android ถาม</li>
+      <li>เมื่อเชื่อมต่อแล้วจึงเปิดเกมหรือแอป</li>
+    </ol>
+    <button id="offbtn" class="alt" aria-expanded="false">วิธีตัดการเชื่อมต่อ</button>
+    <p id="off" class="hidden">กลับไปที่แอป WireGuard แล้วปิดสวิตช์ของโปรไฟล์ที่ใช้อยู่</p>
+    <p class="note">GitHub Pages ใช้โฮสต์เว็บเท่านั้น ไม่ใช่ VPN Server ต้องมี WireGuard Server และไฟล์ตั้งค่าที่ถูกต้องก่อน</p>
+  </section>
+
+  <section class="box">
+    <div class="row"><h2>Aim Practice 88%</h2><button id="aim" class="sw" role="switch" aria-checked="false">OFF</button></div>
+    <p class="note">มินิเกมฝึกนิ้วแยกจาก Free Fire ปกติ ไม่อ่านหรือแก้เกม ไม่ล็อกหัว ไม่ยิงแทน</p>
+    <div id="practice" class="hidden">
+      <div id="arena"><button id="target" aria-label="เป้าหมาย"></button></div>
+      <div class="stats"><div>ยิงโดน<b id="hits">0</b></div><div>ความแม่น<b id="acc">-</b></div><div>เวลาเฉลี่ย<b id="react">-</b></div></div>
+      <div id="result" class="msg" role="status">เป้าหมายการฝึก: ความแม่น 88%</div>
+      <button id="reset" class="alt">เริ่มใหม่</button>
+    </div>
+  </section>
+
+  <section class="box">
+    <h2>เปิดเกม</h2>
+    <button id="ff">เปิด Free Fire (ปกติ)</button>
+    <div id="ffmsg" class="msg" role="status"></div>
+    <button id="lock" class="alt">ล็อกแผง / ออกจากระบบ</button>
+  </section>
+</div>
+</main>
+
+<script>
+const $=id=>document.getElementById(id);
+const show=(id,text,cls='')=>{$(id).textContent=text;$(id).className='msg '+cls};
+
+function enter(){
+  if(!/^timeless-\S+$/.test($('key').value.trim()))return show('keymsg','KEY ไม่ถูกต้อง ต้องขึ้นต้นด้วย timeless- และมีรหัสต่อท้าย','bad');
+  show('keymsg','');$('gate').classList.add('hidden');$('panel').classList.remove('hidden');scrollTo(0,0);
+}
+$('enter').onclick=enter;
+$('key').onkeydown=e=>{if(e.key==='Enter')enter()};
+
+function problems(c){
+  const parts=c.split(/^\s*\[Peer\]\s*$/im);
+  if(!/^\s*\[Interface\]\s*$/im.test(parts[0])||parts.length<2)return['[Interface] หรือ [Peer]'];
+  const peer=parts.slice(1).join('\n'),has=(s,k,v='\\S+')=>new RegExp('^\\s*'+k+'\\s*=\\s*'+v,'im').test(s);
+  const key='[A-Za-z0-9+/]{43}=',miss=[];
+  if(!has(parts[0],'PrivateKey',key))miss.push('PrivateKey');
+  if(!has(parts[0],'Address'))miss.push('Address');
+  if(!has(peer,'PublicKey',key))miss.push('PublicKey');
+  if(!has(peer,'AllowedIPs'))miss.push('AllowedIPs');
+  if(!has(peer,'Endpoint','\\S+:\\d+'))miss.push('Endpoint (host:port)');
+  return miss;
+}
+function check(){
+  const m=problems($('conf').value);
+  if(m.length)show('confmsg','ขาดหรือรูปแบบผิด: '+m.join(', '),'bad');
+  else show('confmsg','รูปแบบพื้นฐานครบ (ยังไม่ได้ทดสอบกับเซิร์ฟเวอร์)','good');
+  return !m.length;
+}
+$('check').onclick=check;
+$('pick').onclick=()=>$('file').click();
+$('file').onchange=async e=>{
+  const f=e.target.files[0];if(!f)return;
+  if(f.size>20000)return show('confmsg','ไฟล์ใหญ่เกินกว่าจะเป็นไฟล์ WireGuard','bad');
+  $('conf').value=await f.text();check();e.target.value='';
+};
+$('save').onclick=()=>{
+  if(!check())return;
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([$('conf').value.trim()+'\n'],{type:'application/octet-stream'}));
+  a.download='gighub.conf';document.body.append(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+  show('confmsg','สั่งดาวน์โหลด gighub.conf แล้ว ตรวจในโฟลเดอร์ Download','good');
+};
+
+function openApp(pkg,msg,name){
+  show(msg,'กำลังลองเปิด '+name+'…');
+  location.href='intent:#Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;package='+pkg+';end';
+  setTimeout(()=>{if(!document.hidden)show(msg,'ถ้าแอปไม่เปิด กรุณาเปิด '+name+' เองจากหน้าจอมือถือ (Chrome อาจไม่อนุญาตให้เว็บเปิดแอป)')},1500);
+}
+$('wg').onclick=()=>openApp('com.wireguard.android','wgmsg','WireGuard');
+$('ff').onclick=()=>openApp('com.dts.freefireth','ffmsg','Free Fire');
+
+for(const [b,t] of [['howbtn','how'],['offbtn','off']])
+  $(b).onclick=()=>$(b).setAttribute('aria-expanded',!$(t).classList.toggle('hidden'));
+
+let on=false,hits=0,shots=0,total=0,last=0;
+function move(){
+  const a=$('arena'),t=$('target');
+  t.style.left=Math.random()*(a.clientWidth-60)+'px';
+  t.style.top=Math.random()*(a.clientHeight-60)+'px';
+  last=performance.now();
+}
+function reset(){
+  hits=shots=total=0;$('hits').textContent=0;$('acc').textContent=$('react').textContent='-';
+  show('result','เป้าหมายการฝึก: ความแม่น 88%');if(on)move();
+}
+function setAim(v){
+  on=v;$('aim').setAttribute('aria-checked',v);$('aim').textContent=v?'ON':'OFF';
+  $('practice').classList.toggle('hidden',!v);if(v)reset();
+}
+$('aim').onclick=()=>setAim(!on);
+$('reset').onclick=reset;
+$('arena').onpointerdown=e=>{
+  if(!on)return;
+  shots++;const hit=e.target.id==='target';
+  if(hit){hits++;total+=performance.now()-last;move()}
+  const acc=Math.round(hits/shots*100);
+  $('hits').textContent=hits;$('acc').textContent=acc+'%';
+  if(hits)$('react').textContent=Math.round(total/hits)+' ms';
+  show('result',(hit?'โดน! ':'พลาด ')+(acc>=88?'ถึงเป้า 88% แล้ว':'ยังต่ำกว่าเป้า 88%'),hit?'good':'bad');
+};
+
+$('lock').onclick=()=>{
+  setAim(false);$('conf').value='';$('key').value='';
+  show('confmsg','ข้อมูลอยู่ในเครื่องนี้เท่านั้น ไม่ถูกส่งไปไหน');show('wgmsg','');show('ffmsg','');
+  $('panel').classList.add('hidden');$('gate').classList.remove('hidden');
+};
+
+for(let i=0;i<14;i++){
+  const s=document.createElement('span');s.className='flake';s.textContent=['❄','❄','✦','💜'][i%4];
+  s.style.cssText=`left:${Math.random()*96}%;animation-duration:${9+Math.random()*10}s;animation-delay:-${Math.random()*15}s`;
+  s.setAttribute('aria-hidden','true');document.body.append(s);
+}
+</script>
+</body>
+</html>
